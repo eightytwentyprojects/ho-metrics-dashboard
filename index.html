@@ -274,17 +274,18 @@ body { font-family: 'DM Sans', sans-serif; background: var(--mist); color: var(-
     <div id="coreContent"><div class="loading"><div class="loading-spinner"></div>Loading...</div></div>
   </div>
 
-  <div class="section">
+  <div class="section" id="landingSection">
     <div class="section-header">
       <div>
         <div class="section-title">Landing Page Entrances</div>
         <div class="section-subtitle">Page-level entrance data</div>
       </div>
+      <div class="view-toggle">
+        <button class="toggle-btn active" data-view="totals" data-section="landing">Totals</button>
+        <button class="toggle-btn" data-view="sparklines" data-section="landing">By Month</button>
+      </div>
     </div>
-    <div class="placeholder">
-      <div class="placeholder-icon">🔧</div>
-      <div class="placeholder-text">This section requires clean page names to be mapped in your source data.<br>Update the Legend tab formulas and refresh to enable.</div>
-    </div>
+    <div id="landingContent"><div class="loading"><div class="loading-spinner"></div>Loading landing page data...</div></div>
   </div>
 </div>
 
@@ -360,6 +361,8 @@ body { font-family: 'DM Sans', sans-serif; background: var(--mist); color: var(-
 <script>
 // ========== DATA SOURCES ==========
 const DATA_URLS = {
+  landingPage: 'landing_page_processed.csv',  // Hosted alongside dashboard
+  legend: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSVucJq28q-8tgVBnUB5Yptxb10W889eFKxae7fzVSUxvj4JhoRDkoZRU1nCkHT6sNm0nxPu27GG9h2/pub?gid=587164576&single=true&output=csv',
   hoMonthPdf: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRBMswi3vAoMm1Hp49vOcB7JG5nXDgD3Vqh8HecC9bVjI7SMKYD_zt848lVjumHRen6Mf873L6Y8TyB/pub?gid=454106216&single=true&output=csv',
   hoMonthXls: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRzWDE1jYh6fq0EMTWt0GBfAjKgS3_V3SCNHbpq01kpS6sqHLRvGN3hpr0HwlP90mcTx3cg8iQ_ypke/pub?gid=300178003&single=true&output=csv',
   hoCoreCharts: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTj3xVe141kzaYkmkhUq13fvJXmwhazDmVaWsirNW70cHw48VrO3TXGNEkHWBIUegAeisObnCUnk6r_/pub?gid=1970127676&single=true&output=csv',
@@ -473,7 +476,7 @@ function formatMonthLabel(date) {
 
 // ========== LOAD STATUS ==========
 let loadedCount = 0;
-const totalSources = 15;
+const totalSources = 16;
 function updateLoadStatus() {
   loadedCount++;
   if (loadedCount >= totalSources) {
@@ -1268,8 +1271,109 @@ function renderGdhoSection(gdhoData) {
   document.getElementById('gdhoContent').innerHTML = html;
 }
 
+
+// ========== LANDING PAGE SECTION ==========
+async function loadLandingData() {
+  try {
+    const data = await fetchCSV(DATA_URLS.landingPage);
+    
+    // Group by name and month
+    const byName = {};
+    const allMonthsSet = new Set();
+    data.forEach(row => {
+      const name = row['Name']?.trim();
+      const month = parseMonth(row['Month']);
+      const visits = parseInt(row['Visits']) || 0;
+      if (name && month) {
+        const key = month.getTime();
+        allMonthsSet.add(key);
+        if (!byName[name]) byName[name] = { vals: {}, total: 0 };
+        byName[name].vals[key] = (byName[name].vals[key] || 0) + visits;
+        byName[name].total += visits;
+      }
+    });
+    
+    const allMonths = [...allMonthsSet].sort().map(t => new Date(t));
+    const monthLabels = allMonths.map(formatMonthLabel);
+    
+    const landingData = Object.entries(byName).map(([name, info]) => ({
+      name,
+      total: info.total,
+      vals: allMonths.map(m => info.vals[m.getTime()] || 0)
+    })).sort((a, b) => b.total - a.total);
+    
+    renderLandingSection({ months: monthLabels, data: landingData });
+    updateLoadStatus();
+  } catch (err) {
+    document.getElementById('landingContent').innerHTML = `<div class="error-msg">Error loading landing page data: ${err.message}</div>`;
+  }
+}
+
+function renderLandingSection(landingData) {
+  let html = `
+    <div id="landing-totals-view"><div id="landingBars"></div></div>
+    <div id="landing-sparklines-view" style="display:none;"><div id="landingSparklines"></div></div>
+  `;
+  document.getElementById('landingContent').innerHTML = html;
+  
+  const maxTotal = landingData.data[0]?.total || 1;
+  const data = landingData.data;
+  
+  // Bars view (top 30)
+  let barsHtml = '';
+  data.slice(0, 30).forEach((d, i) => {
+    barsHtml += `<div class="hbar-row"><div class="hbar-rank">${i+1}</div><div class="hbar-label" title="${d.name}">${d.name}</div><div class="hbar-track"><div class="hbar-fill" style="width:${(d.total/maxTotal*100).toFixed(1)}%"></div></div><div class="hbar-value">${formatNum(d.total)}</div></div>`;
+  });
+  if (data.length > 30) {
+    barsHtml += `<div style="text-align:center;padding:12px;color:var(--slate);font-size:11px;">Showing top 30 of ${data.length} pages</div>`;
+  }
+  document.getElementById('landingBars').innerHTML = barsHtml;
+  
+  // Sparklines view (top 30)
+  let sparkHtml = '';
+  data.slice(0, 30).forEach((d, i) => {
+    const vals = d.vals;
+    const maxVal = Math.max(...vals) || 1;
+    const minVal = Math.min(...vals);
+    const firstAvg = vals.slice(0, 3).reduce((a,b) => a+b, 0) / 3;
+    const lastAvg = vals.slice(-3).reduce((a,b) => a+b, 0) / 3;
+    const trendPct = firstAvg > 0 ? ((lastAvg - firstAvg) / firstAvg * 100).toFixed(0) : 0;
+    const trendClass = trendPct > 10 ? 'up' : trendPct < -10 ? 'down' : 'flat';
+    const trendLabel = trendPct > 0 ? `+${trendPct}%` : `${trendPct}%`;
+    
+    const svgW = 220, svgH = 32, pad = 2;
+    const chartW = svgW - pad * 2, chartH = svgH - pad * 2;
+    const n = vals.length;
+    const points = vals.map((v, idx) => {
+      const x = pad + (idx / Math.max(n - 1, 1)) * chartW;
+      const y = pad + chartH - ((v - minVal) / (maxVal - minVal || 1)) * chartH;
+      return `${x},${y}`;
+    }).join(' ');
+    const areaPoints = `${pad},${pad + chartH} ` + points + ` ${pad + chartW},${pad + chartH}`;
+    
+    const sparkSvg = `<svg class="spark-chart" viewBox="0 0 ${svgW} ${svgH}"><polygon points="${areaPoints}" fill="rgba(22,33,62,0.1)"/><polyline points="${points}" fill="none" stroke="#16213e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${pad + chartW}" cy="${pad + chartH - ((vals[n-1] - minVal) / (maxVal - minVal || 1)) * chartH}" r="3" fill="#16213e"/></svg>`;
+    
+    sparkHtml += `<div class="spark-row"><div class="spark-rank-label"><div class="spark-rank">${i+1}</div><div class="spark-label" title="${d.name}">${d.name}</div></div>${sparkSvg}<div class="spark-bar"><div class="spark-bar-fill" style="width:${(d.total/maxTotal*100).toFixed(1)}%"></div></div><div class="spark-value">${formatNum(d.total)}<span class="spark-trend ${trendClass}">${trendLabel}</span></div></div>`;
+  });
+  if (data.length > 30) {
+    sparkHtml += `<div style="text-align:center;padding:12px;color:var(--slate);font-size:11px;">Showing top 30 of ${data.length} pages</div>`;
+  }
+  document.getElementById('landingSparklines').innerHTML = sparkHtml;
+  
+  // Toggle
+  document.querySelectorAll('[data-section="landing"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-section="landing"]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('landing-totals-view').style.display = btn.dataset.view === 'totals' ? 'block' : 'none';
+      document.getElementById('landing-sparklines-view').style.display = btn.dataset.view === 'sparklines' ? 'block' : 'none';
+    });
+  });
+}
+
 // ========== INITIALIZE ==========
 async function init() {
+  loadLandingData();
   loadPdfData();
   loadXlsData();
   loadCoreData();
