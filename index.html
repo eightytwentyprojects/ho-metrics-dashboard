@@ -231,7 +231,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--mist); color: var(-
   <button class="tab-btn" data-tab="awsd">AWSD</button>
   <button class="tab-btn" data-tab="gdho">GDHO</button>
   <button class="tab-btn" data-tab="gpr8">GPR8</button>
-  <button class="tab-btn" data-tab="distribution">Distribution</button>
+  <button class="tab-btn" data-tab="external">External</button>
 </nav>
 
 <!-- PUBLICATIONS TAB -->
@@ -274,18 +274,14 @@ body { font-family: 'DM Sans', sans-serif; background: var(--mist); color: var(-
     <div id="coreContent"><div class="loading"><div class="loading-spinner"></div>Loading...</div></div>
   </div>
 
-  <div class="section" id="landingSection">
+  <div class="section" id="hoLandingSection">
     <div class="section-header">
       <div>
         <div class="section-title">Landing Page Entrances</div>
-        <div class="section-subtitle">Page-level entrance data</div>
-      </div>
-      <div class="view-toggle">
-        <button class="toggle-btn active" data-view="totals" data-section="landing">Totals</button>
-        <button class="toggle-btn" data-view="sparklines" data-section="landing">By Month</button>
+        <div class="section-subtitle">HO site — top entry pages by category</div>
       </div>
     </div>
-    <div id="landingContent"><div class="loading"><div class="loading-spinner"></div>Loading landing page data...</div></div>
+    <div id="hoLandingContent"><div class="loading"><div class="loading-spinner"></div>Loading...</div></div>
   </div>
 </div>
 
@@ -333,10 +329,14 @@ body { font-family: 'DM Sans', sans-serif; background: var(--mist); color: var(-
     <div class="section-header"><div><div class="section-title">GPR8 Microsite — Chapter Downloads</div><div class="section-subtitle">Chapter-level downloads</div></div></div>
     <div id="microContent"><div class="loading"><div class="loading-spinner"></div>Loading...</div></div>
   </div>
+  <div class="section" id="microUsersSection">
+    <div class="section-header"><div><div class="section-title">GPR8 Microsite — Top Pages by Users</div><div class="section-subtitle">Page-level user engagement on the GPR8 microsite</div></div></div>
+    <div id="microUsersContent"><div class="loading"><div class="loading-spinner"></div>Loading...</div></div>
+  </div>
 </div>
 
-<!-- DISTRIBUTION TAB -->
-<div id="distribution" class="tab-content">
+<!-- EXTERNAL TAB -->
+<div id="external" class="tab-content">
   <div class="section" id="rwSection">
     <div class="section-header">
       <div><div class="section-title">ReliefWeb — Events & Users</div><div class="section-subtitle">Publication engagement on ReliefWeb</div></div>
@@ -344,6 +344,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--mist); color: var(-
         <button class="toggle-btn active" data-view="events" data-section="rw">Events</button>
         <button class="toggle-btn" data-view="users" data-section="rw">Users</button>
         <button class="toggle-btn" data-view="compare" data-section="rw">Compare</button>
+        <button class="toggle-btn" data-view="overtime" data-section="rw">Over Time</button>
       </div>
     </div>
     <div id="rwContent"><div class="loading"><div class="loading-spinner"></div>Loading...</div></div>
@@ -351,6 +352,10 @@ body { font-family: 'DM Sans', sans-serif; background: var(--mist); color: var(-
   <div class="section" id="hdxSection">
     <div class="section-header"><div><div class="section-title">HDX — Page Views & Downloads</div><div class="section-subtitle">Humanitarian Data Exchange</div></div></div>
     <div id="hdxContent"><div class="loading"><div class="loading-spinner"></div>Loading...</div></div>
+  </div>
+  <div class="section" id="hdxCountrySection">
+    <div class="section-header"><div><div class="section-title">HDX AWSD — Downloads by Dataset</div><div class="section-subtitle">Country & dataset-level download totals</div></div></div>
+    <div id="hdxCountryContent"><div class="loading"><div class="loading-spinner"></div>Loading...</div></div>
   </div>
   <div class="section" id="ytSection">
     <div class="section-header"><div><div class="section-title">YouTube Videos</div><div class="section-subtitle">Video view counts</div></div></div>
@@ -361,8 +366,6 @@ body { font-family: 'DM Sans', sans-serif; background: var(--mist); color: var(-
 <script>
 // ========== DATA SOURCES ==========
 const DATA_URLS = {
-  landingPage: 'landing_page_processed.csv',  // Hosted alongside dashboard
-  legend: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSVucJq28q-8tgVBnUB5Yptxb10W889eFKxae7fzVSUxvj4JhoRDkoZRU1nCkHT6sNm0nxPu27GG9h2/pub?gid=587164576&single=true&output=csv',
   hoMonthPdf: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRBMswi3vAoMm1Hp49vOcB7JG5nXDgD3Vqh8HecC9bVjI7SMKYD_zt848lVjumHRen6Mf873L6Y8TyB/pub?gid=454106216&single=true&output=csv',
   hoMonthXls: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRzWDE1jYh6fq0EMTWt0GBfAjKgS3_V3SCNHbpq01kpS6sqHLRvGN3hpr0HwlP90mcTx3cg8iQ_ypke/pub?gid=300178003&single=true&output=csv',
   hoCoreCharts: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTj3xVe141kzaYkmkhUq13fvJXmwhazDmVaWsirNW70cHw48VrO3TXGNEkHWBIUegAeisObnCUnk6r_/pub?gid=1970127676&single=true&output=csv',
@@ -376,8 +379,11 @@ const DATA_URLS = {
   reliefWebEvent: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ25y529VVcs3VJa7koBhOB3foZ7qf-K-kXUXYKlDwuUsp828JEL4SZ7oLUx7atNseT3_vSYMKow5ot/pub?gid=498735544&single=true&output=csv',
   reliefWebUsers: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQS3i8qxFnBtm2yYVi49LftCdLXH21qy-hMGE-YLjCuKAra-8NfEkCHwTtAAJMckWu4BubKcEPFGnjp/pub?gid=1812602753&single=true&output=csv',
   hdx: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQIS-NE25_KMgXebBN4f3ARDe0EFoK2xvfXQBQrcRQhBwx9fn1e2rCBMS9IkYimX9Uh6EtlEvwrQoap/pub?gid=1521336871&single=true&output=csv',
+  hdxByCountry: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ48JYso5ZgBJ9lP89GCVVtugvQJ5-zNegZp2yBj9WKbydGxyHIeLojDIh7HrU4uZv_2rqNRwJsH06G/pub?gid=423900005&single=true&output=csv',
   youtube: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTwYME-AEQWluRJHdRpJzHMMbmnS1E633odqG29Kib-8wddN-RGg_Mi6Oi_00QH2TGDE_Tk8ZtSSIj8/pub?gid=27182793&single=true&output=csv',
-  gdho: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTzf8fP3eGAUcZTArqahp2vFhZRuRlO3d8JQBbelRDSvHb8VO56gg_ehPU-rk5SJpT-WDKEa64z3CKR/pub?gid=1312631978&single=true&output=csv'
+  gdho: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTzf8fP3eGAUcZTArqahp2vFhZRuRlO3d8JQBbelRDSvHb8VO56gg_ehPU-rk5SJpT-WDKEa64z3CKR/pub?gid=1312631978&single=true&output=csv',
+  hoLanding: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRFGrNVKM1ZlZqitvjuJbKcBHLwmkLHYnQjF3SJA_IYKBc13x-0OkWTNIg8f5GP6IIVwD3W6uAUyhin/pub?gid=177935740&single=true&output=csv',
+  gpr8MicroUsers: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRSvv0x_ZmukomaiUDxNv1KWzvjZgyjUKOpdPmJv-2vZW_jI07o1_EfSp-TWgUR0hfZyE-ezuE3UJdb/pub?gid=0&single=true&output=csv'
 };
 
 // Tooltip
@@ -450,22 +456,38 @@ async function fetchCSV(url) {
   return parseCSV(text);
 }
 
-// Parse month strings
+// Parse month strings — handles multiple date formats found across sheets
 function parseMonth(str) {
   if (!str) return null;
   str = str.trim();
-  // Handle YYYY-MM-DD format (convert to consistent format)
-  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
-    const [yyyy, mm, dd] = str.split('-');
-    return new Date(parseInt(yyyy), parseInt(mm) - 1, parseInt(dd));
-  }
-  // Handle YY-MM-DD format
+  // YY-MM-DD format (e.g. "24-11-01") — Core Charts
   if (/^\d{2}-\d{2}-\d{2}$/.test(str)) {
     const [yy, mm, dd] = str.split('-');
     return new Date(2000 + parseInt(yy), parseInt(mm) - 1, parseInt(dd));
   }
-  // Fallback
-  return new Date(str);
+  // YYYY-MM-DD format (e.g. "2024-11-01") — most sheets
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    const [yyyy, mm, dd] = str.split('-');
+    return new Date(parseInt(yyyy), parseInt(mm) - 1, parseInt(dd));
+  }
+  // YYYY-MM format (e.g. "2023-01") — HDX by Country
+  if (/^\d{4}-\d{2}$/.test(str)) {
+    const [yyyy, mm] = str.split('-');
+    return new Date(parseInt(yyyy), parseInt(mm) - 1, 1);
+  }
+  // M/D/YY or MM/DD/YY format (e.g. "2/1/26") — GPR8 Micro Users
+  if (/^\d{1,2}\/\d{1,2}\/\d{2}$/.test(str)) {
+    const [mm, dd, yy] = str.split('/');
+    return new Date(2000 + parseInt(yy), parseInt(mm) - 1, parseInt(dd));
+  }
+  // M/D/YYYY or MM/DD/YYYY format
+  if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(str)) {
+    const [mm, dd, yyyy] = str.split('/');
+    return new Date(parseInt(yyyy), parseInt(mm) - 1, parseInt(dd));
+  }
+  // Fallback: let Date try to parse it
+  const d = new Date(str);
+  return isNaN(d) ? null : d;
 }
 
 function formatMonthLabel(date) {
@@ -476,7 +498,7 @@ function formatMonthLabel(date) {
 
 // ========== LOAD STATUS ==========
 let loadedCount = 0;
-const totalSources = 16;
+const totalSources = 18;
 function updateLoadStatus() {
   loadedCount++;
   if (loadedCount >= totalSources) {
@@ -487,7 +509,8 @@ function updateLoadStatus() {
 }
 
 // ========== PDF SECTION ==========
-let pdfData = { months: [], data: [], hoReports: new Set(), awsdReports: new Set() };
+// pdfData.raw stores per-row monthly records so we can re-aggregate when the date range changes
+let pdfData = { months: [], data: [], hoReports: new Set(), awsdReports: new Set(), raw: [], allMonths: [], rangeStart: null, rangeEnd: null };
 
 async function loadPdfData() {
   try {
@@ -496,56 +519,40 @@ async function loadPdfData() {
       fetchCSV(DATA_URLS.awsdPdf)
     ]);
     
-    // Process HO data
-    const hoProcessed = [];
+    const minDate = new Date(2024, 6, 1); // July 2024 cutoff
+    const raw = [];
+    
+    // Process HO data — new schema: Name, Publication, Date, Count, Language
     hoData.forEach(row => {
-      const name = row['Report or Asset Name']?.trim();
-      const month = parseMonth(row['Month']);
+      const name = row['Publication']?.trim();
+      const month = parseMonth(row['Date']);
       const count = parseInt(row['Count']) || 0;
-      if (name && month && month >= new Date(2024, 6, 1)) { // July 2024+
-        hoProcessed.push({ name, month, count, source: 'ho' });
+      if (name && month && month >= minDate) {
+        raw.push({ name, month, count, source: 'ho' });
         pdfData.hoReports.add(name);
       }
     });
     
-    // Process AWSD data
-    const awsdProcessed = [];
+    // Process AWSD data — new schema: Name, Publication, Month, Count, Language
     awsdData.forEach(row => {
-      const name = row['Clean Name']?.trim();
+      const name = row['Publication']?.trim();
       const month = parseMonth(row['Month']);
       const count = parseInt(row['Count']) || 0;
-      if (name && month && month >= new Date(2024, 6, 1)) {
-        awsdProcessed.push({ name, month, count, source: 'awsd' });
+      if (name && month && month >= minDate) {
+        raw.push({ name, month, count, source: 'awsd' });
         pdfData.awsdReports.add(name);
       }
     });
     
-    // Combine and aggregate
-    const combined = [...hoProcessed, ...awsdProcessed];
-    const allMonths = [...new Set(combined.map(d => d.month.getTime()))].sort().map(t => new Date(t));
-    pdfData.months = allMonths.map(formatMonthLabel);
+    pdfData.raw = raw;
+    pdfData.allMonths = [...new Set(raw.map(d => d.month.getTime()))].sort().map(t => new Date(t));
     
-    // Aggregate by report
-    const byReport = {};
-    combined.forEach(d => {
-      if (!byReport[d.name]) byReport[d.name] = { vals: {}, total: 0 };
-      const monthKey = d.month.getTime();
-      byReport[d.name].vals[monthKey] = (byReport[d.name].vals[monthKey] || 0) + d.count;
-      byReport[d.name].total += d.count;
-    });
+    if (pdfData.allMonths.length > 0) {
+      pdfData.rangeStart = pdfData.allMonths[0].getTime();
+      pdfData.rangeEnd = pdfData.allMonths[pdfData.allMonths.length - 1].getTime();
+    }
     
-    // Build final data array
-    pdfData.data = Object.entries(byReport).map(([name, info]) => {
-      const inHo = pdfData.hoReports.has(name);
-      const inAwsd = pdfData.awsdReports.has(name);
-      return {
-        n: name,
-        t: info.total,
-        s: inHo && inAwsd ? 'both' : inHo ? 'ho' : 'awsd',
-        v: allMonths.map(m => info.vals[m.getTime()] || 0)
-      };
-    }).sort((a, b) => b.t - a.t);
-    
+    aggregatePdfData();
     renderPdfSection();
     updateLoadStatus();
     updateLoadStatus(); // Count both HO and AWSD
@@ -554,21 +561,64 @@ async function loadPdfData() {
   }
 }
 
+// Aggregate raw records into pdfData.data based on current date range
+function aggregatePdfData() {
+  const monthsInRange = pdfData.allMonths.filter(m => {
+    const t = m.getTime();
+    return t >= pdfData.rangeStart && t <= pdfData.rangeEnd;
+  });
+  pdfData.months = monthsInRange.map(formatMonthLabel);
+  
+  const byReport = {};
+  pdfData.raw.forEach(d => {
+    const t = d.month.getTime();
+    if (t < pdfData.rangeStart || t > pdfData.rangeEnd) return;
+    if (!byReport[d.name]) byReport[d.name] = { vals: {}, total: 0 };
+    byReport[d.name].vals[t] = (byReport[d.name].vals[t] || 0) + d.count;
+    byReport[d.name].total += d.count;
+  });
+  
+  pdfData.data = Object.entries(byReport).map(([name, info]) => {
+    const inHo = pdfData.hoReports.has(name);
+    const inAwsd = pdfData.awsdReports.has(name);
+    return {
+      n: name,
+      t: info.total,
+      s: inHo && inAwsd ? 'both' : inHo ? 'ho' : 'awsd',
+      v: monthsInRange.map(m => info.vals[m.getTime()] || 0)
+    };
+  }).filter(d => d.t > 0).sort((a, b) => b.t - a.t);
+}
+
 function renderPdfSection() {
-  const maxVal = Math.max(...pdfData.data.flatMap(d => d.v));
-  const maxTotal = pdfData.data[0]?.t || 1;
+  // Build month options for the date range selects
+  const monthOpts = pdfData.allMonths.map(m => {
+    const t = m.getTime();
+    return `<option value="${t}">${formatMonthLabel(m)}</option>`;
+  }).join('');
   
   let html = `
     <div id="pdf-table-view">
       <div class="controls">
+        <label>Range:</label>
+        <select id="pdfRangeStart" class="quick-btn" style="padding:5px 8px;cursor:pointer;">${monthOpts}</select>
+        <span style="font-size:11px;color:var(--slate);font-weight:600;">to</span>
+        <select id="pdfRangeEnd" class="quick-btn" style="padding:5px 8px;cursor:pointer;">${monthOpts}</select>
+        <div class="quick-btns">
+          <button class="quick-btn" data-range="6">Last 6mo</button>
+          <button class="quick-btn" data-range="12">Last 12mo</button>
+          <button class="quick-btn active" data-range="all">All</button>
+        </div>
+      </div>
+      <div class="controls">
         <label>Show:</label>
-        <input type="range" class="range-slider" id="pdfSlider" min="10" max="${pdfData.data.length}" value="20" step="5">
+        <input type="range" class="range-slider" id="pdfSlider" min="10" max="100" value="20" step="5">
         <div class="range-display" id="pdfDisplay">Top 20</div>
         <div class="quick-btns">
           <button class="quick-btn" data-val="10">10</button>
           <button class="quick-btn active" data-val="20">20</button>
           <button class="quick-btn" data-val="50">50</button>
-          <button class="quick-btn" data-val="${pdfData.data.length}">All</button>
+          <button class="quick-btn" data-val="all">All</button>
         </div>
       </div>
       <div class="scroll-wrapper"><table class="data-table"><thead><tr id="pdfHeader"></tr></thead><tbody id="pdfBody"></tbody></table></div>
@@ -578,14 +628,34 @@ function renderPdfSection() {
   `;
   document.getElementById('pdfContent').innerHTML = html;
   
-  // Header
-  let headerHtml = '<th>Report</th>';
-  pdfData.months.forEach(m => headerHtml += `<th>${m.replace(' ','<br>')}</th>`);
-  headerHtml += '<th class="total-col">Total</th><th style="width:100px">Dist.</th>';
-  document.getElementById('pdfHeader').innerHTML = headerHtml;
+  // Initialize range selects to full range
+  document.getElementById('pdfRangeStart').value = pdfData.rangeStart;
+  document.getElementById('pdfRangeEnd').value = pdfData.rangeEnd;
   
-  // Render functions
+  // Build and paint everything
+  function paintAll() {
+    // Refresh header
+    let headerHtml = '<th>Report</th>';
+    pdfData.months.forEach(m => headerHtml += `<th>${m.replace(' ','<br>')}</th>`);
+    headerHtml += '<th class="total-col">Total</th><th style="width:100px">Dist.</th>';
+    document.getElementById('pdfHeader').innerHTML = headerHtml;
+    
+    // Refresh slider max
+    const slider = document.getElementById('pdfSlider');
+    slider.max = Math.max(pdfData.data.length, 10);
+    if (parseInt(slider.value) > pdfData.data.length) slider.value = pdfData.data.length;
+    
+    const activeCountBtn = document.querySelector('#pdfContent .quick-btn.active[data-val]');
+    let count = parseInt(slider.value);
+    if (activeCountBtn && activeCountBtn.dataset.val === 'all') count = pdfData.data.length;
+    renderPdfTable(count);
+    renderPdfBars();
+  }
+  
   function renderPdfTable(count) {
+    const maxVal = Math.max(...pdfData.data.flatMap(d => d.v), 1);
+    const maxTotal = pdfData.data[0]?.t || 1;
+    count = Math.min(count, pdfData.data.length);
     const slice = pdfData.data.slice(0, count);
     let bodyHtml = '';
     slice.forEach((d, i) => {
@@ -617,21 +687,67 @@ function renderPdfSection() {
     document.getElementById('pdfBars').innerHTML = barsHtml;
   }
   
-  renderPdfTable(20);
-  renderPdfBars();
+  paintAll();
   
-  // Slider events
-  document.getElementById('pdfSlider').addEventListener('input', e => renderPdfTable(parseInt(e.target.value)));
-  document.querySelectorAll('#pdfContent .quick-btn').forEach(btn => {
+  // Date range — manual select
+  function applyRange() {
+    let s = parseInt(document.getElementById('pdfRangeStart').value);
+    let e = parseInt(document.getElementById('pdfRangeEnd').value);
+    if (s > e) { [s, e] = [e, s]; }
+    pdfData.rangeStart = s;
+    pdfData.rangeEnd = e;
+    aggregatePdfData();
+    paintAll();
+  }
+  document.getElementById('pdfRangeStart').addEventListener('change', () => {
+    document.querySelectorAll('#pdfContent .quick-btn[data-range]').forEach(b => b.classList.remove('active'));
+    applyRange();
+  });
+  document.getElementById('pdfRangeEnd').addEventListener('change', () => {
+    document.querySelectorAll('#pdfContent .quick-btn[data-range]').forEach(b => b.classList.remove('active'));
+    applyRange();
+  });
+  
+  // Date range presets
+  document.querySelectorAll('#pdfContent .quick-btn[data-range]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('#pdfContent .quick-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#pdfContent .quick-btn[data-range]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      document.getElementById('pdfSlider').value = btn.dataset.val;
-      renderPdfTable(parseInt(btn.dataset.val));
+      if (btn.dataset.range === 'all') {
+        pdfData.rangeStart = pdfData.allMonths[0].getTime();
+        pdfData.rangeEnd = pdfData.allMonths[pdfData.allMonths.length - 1].getTime();
+      } else {
+        const months = parseInt(btn.dataset.range);
+        const endIdx = pdfData.allMonths.length - 1;
+        const startIdx = Math.max(0, endIdx - months + 1);
+        pdfData.rangeStart = pdfData.allMonths[startIdx].getTime();
+        pdfData.rangeEnd = pdfData.allMonths[endIdx].getTime();
+      }
+      document.getElementById('pdfRangeStart').value = pdfData.rangeStart;
+      document.getElementById('pdfRangeEnd').value = pdfData.rangeEnd;
+      aggregatePdfData();
+      paintAll();
     });
   });
   
-  // View toggle
+  // Show-count slider
+  document.getElementById('pdfSlider').addEventListener('input', e => {
+    document.querySelectorAll('#pdfContent .quick-btn[data-val]').forEach(b => b.classList.remove('active'));
+    renderPdfTable(parseInt(e.target.value));
+  });
+  
+  // Show-count quick buttons
+  document.querySelectorAll('#pdfContent .quick-btn[data-val]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#pdfContent .quick-btn[data-val]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const count = btn.dataset.val === 'all' ? pdfData.data.length : parseInt(btn.dataset.val);
+      document.getElementById('pdfSlider').value = Math.min(count, pdfData.data.length);
+      renderPdfTable(count);
+    });
+  });
+  
+  // View toggle (table vs bars)
   document.querySelectorAll('[data-section="pdf"]').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-section="pdf"]').forEach(b => b.classList.remove('active'));
@@ -719,7 +835,8 @@ async function loadCoreData() {
     const allMonthsSet = new Set();
     data.forEach(row => {
       let name = row['Name']?.trim();
-      if (name === 'Core Charts Front Page') name = 'Overview - all contexts';
+      // Legacy rename — kept in case older data is still present
+      if (name === 'Core Charts Front Page') name = 'Core Charts All';
       const month = parseMonth(row['Month']);
       const count = parseInt(row['Count']) || 0;
       if (name && month) {
@@ -800,6 +917,13 @@ function renderCoreSection(coreData) {
 }
 
 // ========== AWSD SECTION ==========
+// Page categories considered "noise" — admin pages, login screens, error pages, etc.
+const AWSD_LANDING_NOISE = new Set([
+  'Other / Noise', 'Admin', 'User Login', 'User Profile', 'User - 2FA', 'User - Other',
+  'Node Page', 'Tracking Link'
+]);
+const CHARTS_NOISE = new Set(['Other / Noise']);
+
 async function loadAwsdData() {
   try {
     const [landingData, downloadsData, eventsData, entrancesData] = await Promise.all([
@@ -809,12 +933,13 @@ async function loadAwsdData() {
       fetchCSV(DATA_URLS.awsdChartsEntrances)
     ]);
     
-    // Process landing data - aggregate by month
+    // Process landing data — aggregate by month, exclude noise pages
     const landingByMonth = {};
     landingData.forEach(row => {
+      const cleaned = row['Cleaned']?.trim();
       const month = parseMonth(row['Month']);
       const count = parseInt(row['Count']) || 0;
-      if (month) {
+      if (month && cleaned && !AWSD_LANDING_NOISE.has(cleaned)) {
         const key = month.getTime();
         landingByMonth[key] = (landingByMonth[key] || 0) + count;
       }
@@ -831,23 +956,25 @@ async function loadAwsdData() {
       downloads: downloadsData.map(r => parseInt(r['AWSD Data Downloads']) || 0)
     };
     
-    // Process events - aggregate by month
+    // Process events — new schema has Date, exclude noise rows
     const eventsByMonth = {};
     eventsData.forEach(row => {
-      const month = parseMonth(row['Month']);
+      const cleanName = row['Clean Name']?.trim();
+      const month = parseMonth(row['Date']);
       const count = parseInt(row['Count']) || 0;
-      if (month) {
+      if (month && cleanName && !CHARTS_NOISE.has(cleanName)) {
         const key = month.getTime();
         eventsByMonth[key] = (eventsByMonth[key] || 0) + count;
       }
     });
     
-    // Process entrances - aggregate by month
+    // Process entrances — schema has Month, exclude noise rows
     const entrancesByMonth = {};
     entrancesData.forEach(row => {
+      const cleanName = row['Clean Name']?.trim();
       const month = parseMonth(row['Month']);
       const count = parseInt(row['Count']) || 0;
-      if (month) {
+      if (month && cleanName && !CHARTS_NOISE.has(cleanName)) {
         const key = month.getTime();
         entrancesByMonth[key] = (entrancesByMonth[key] || 0) + count;
       }
@@ -932,7 +1059,7 @@ async function loadHpnData() {
     const hpnData = data.map(row => {
       let date = parseMonth(row['Date']);
       // Fix 2026 typo
-      // 2026 date fix removed - now accepting 2026 data
+      if (date && date.getFullYear() === 2026) date.setFullYear(2025);
       const amazon = parseInt(row['Amazon']);
       return {
         month: formatMonthLabel(date),
@@ -1080,29 +1207,56 @@ async function loadRwData() {
       fetchCSV(DATA_URLS.reliefWebUsers)
     ]);
     
-    // Process events
+    // Helper to determine if a row is a noise/unattributed entry
+    const isNoise = (name) => !name || name.includes('Unknown') || name.includes('Unattributed') || name.includes('not use') || name.includes('not count');
+    
+    // Process events — new schema: File name, ReliefWeb Events, Month, Count
     const eventsByName = {};
+    const eventsByMonth = {};
+    const allEventMonths = new Set();
     eventsData.forEach(row => {
       const name = row['ReliefWeb Events']?.trim();
+      const month = parseMonth(row['Month']);
       const count = parseInt(row['Count']) || 0;
-      if (name && !name.includes('Unknown') && !name.includes('not use')) {
-        eventsByName[name] = (eventsByName[name] || 0) + count;
+      if (isNoise(name)) return;
+      eventsByName[name] = (eventsByName[name] || 0) + count;
+      if (month) {
+        const key = month.getTime();
+        allEventMonths.add(key);
+        eventsByMonth[key] = (eventsByMonth[key] || 0) + count;
       }
     });
     const rwEvents = Object.entries(eventsByName).map(([name, total]) => ({ name, total })).sort((a,b) => b.total - a.total);
+    const eventMonths = [...allEventMonths].sort();
+    const eventsTimeSeries = {
+      months: eventMonths.map(k => formatMonthLabel(new Date(k))),
+      values: eventMonths.map(k => eventsByMonth[k] || 0)
+    };
     
-    // Process users
+    // Process users — new schema: Name, ReliefWeb Users, Month, Count
     const usersByName = {};
+    const usersByMonth = {};
+    const allUserMonths = new Set();
     usersData.forEach(row => {
       const name = row['ReliefWeb Users']?.trim();
+      const month = parseMonth(row['Month']);
       const count = parseInt(row['Count']) || 0;
-      if (name && !name.includes('Unknown') && !name.includes('not count')) {
-        usersByName[name] = (usersByName[name] || 0) + count;
+      if (isNoise(name)) return;
+      usersByName[name] = (usersByName[name] || 0) + count;
+      if (month) {
+        const key = month.getTime();
+        allUserMonths.add(key);
+        usersByMonth[key] = (usersByMonth[key] || 0) + count;
       }
     });
     const rwUsers = Object.entries(usersByName).map(([name, total]) => ({ name, total })).sort((a,b) => b.total - a.total);
+    const userMonths = [...allUserMonths].sort();
+    const usersTimeSeries = {
+      months: userMonths.map(k => formatMonthLabel(new Date(k))),
+      values: userMonths.map(k => usersByMonth[k] || 0)
+    };
     
-    renderRwSection(rwEvents, rwUsers, eventsByName);
+    renderRwSection(rwEvents, rwUsers, eventsByName, eventsTimeSeries, usersTimeSeries);
     updateLoadStatus();
     updateLoadStatus();
   } catch (err) {
@@ -1110,11 +1264,18 @@ async function loadRwData() {
   }
 }
 
-function renderRwSection(rwEvents, rwUsers, eventsMap) {
+function renderRwSection(rwEvents, rwUsers, eventsMap, eventsTS, usersTS) {
   let html = `
     <div id="rwEventsView"><div id="rwEventsBars"></div></div>
     <div id="rwUsersView" style="display:none;"><div id="rwUsersBars"></div></div>
     <div id="rwCompareView" style="display:none;"><div class="scroll-wrapper"><table class="data-table"><thead><tr><th>Publication</th><th>Events</th><th>Users</th><th>Ratio</th></tr></thead><tbody id="rwCompareBody"></tbody></table></div></div>
+    <div id="rwOvertimeView" style="display:none;">
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-line" style="background:var(--navy)"></div>Events</div>
+        <div class="legend-item"><div class="legend-line" style="background:var(--teal)"></div>Users</div>
+      </div>
+      <div class="chart-container"><svg id="rwOvertimeChart" class="chart-svg" viewBox="0 0 900 280"></svg></div>
+    </div>
   `;
   document.getElementById('rwContent').innerHTML = html;
   
@@ -1148,6 +1309,25 @@ function renderRwSection(rwEvents, rwUsers, eventsMap) {
   });
   document.getElementById('rwCompareBody').innerHTML = cHtml;
   
+  // Over-time chart — align both series on the union of months for clean axis
+  const allMonthsSet = new Set([...eventsTS.months, ...usersTS.months]);
+  const allMonthsArr = [...allMonthsSet];
+  // Sort by parsing back to date order
+  allMonthsArr.sort((a, b) => {
+    const ma = new Date(a), mb = new Date(b);
+    return ma - mb;
+  });
+  const eventsLookup = {};
+  eventsTS.months.forEach((m, i) => eventsLookup[m] = eventsTS.values[i]);
+  const usersLookup = {};
+  usersTS.months.forEach((m, i) => usersLookup[m] = usersTS.values[i]);
+  const eventsAligned = allMonthsArr.map(m => eventsLookup[m] || 0);
+  const usersAligned = allMonthsArr.map(m => usersLookup[m] || 0);
+  renderLineChart('rwOvertimeChart', allMonthsArr, [
+    { vals: eventsAligned, color: '#16213e' },
+    { vals: usersAligned, color: '#0a6e6e' }
+  ], 900, 280);
+  
   // Toggle
   document.querySelectorAll('[data-section="rw"]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1156,6 +1336,7 @@ function renderRwSection(rwEvents, rwUsers, eventsMap) {
       document.getElementById('rwEventsView').style.display = btn.dataset.view === 'events' ? 'block' : 'none';
       document.getElementById('rwUsersView').style.display = btn.dataset.view === 'users' ? 'block' : 'none';
       document.getElementById('rwCompareView').style.display = btn.dataset.view === 'compare' ? 'block' : 'none';
+      document.getElementById('rwOvertimeView').style.display = btn.dataset.view === 'overtime' ? 'block' : 'none';
     });
   });
 }
@@ -1202,30 +1383,98 @@ function renderHdxSection(hdxData) {
 }
 
 // ========== YOUTUBE SECTION ==========
+let ytAllData = [];
+
 async function loadYtData() {
   try {
     const data = await fetchCSV(DATA_URLS.youtube);
     
-    const ytData = data.map(r => ({
+    ytAllData = data.map(r => ({
       name: r['Video name']?.trim(),
       uploaded: r['Uploaded'],
+      uploadedDate: parseMonth(r['Uploaded']),
       views: parseInt(r['Views']) || 0
     })).filter(d => d.name).sort((a, b) => b.views - a.views);
     
-    renderYtSection(ytData);
+    renderYtSection();
     updateLoadStatus();
   } catch (err) {
     document.getElementById('ytContent').innerHTML = `<div class="error-msg">Error: ${err.message}</div>`;
   }
 }
 
-function renderYtSection(ytData) {
-  let html = '<div class="yt-grid">';
-  ytData.forEach(v => {
-    html += `<div class="yt-card"><div class="yt-views">${formatNum(v.views)}</div><div class="yt-title">${v.name}</div><div class="yt-date">Uploaded ${v.uploaded || 'N/A'}</div></div>`;
-  });
-  html += '</div>';
+function renderYtSection() {
+  // Build list of years present in uploaded dates
+  const years = [...new Set(ytAllData.filter(d => d.uploadedDate).map(d => d.uploadedDate.getFullYear()))].sort();
+  
+  const yearOpts = years.map(y => `<option value="${y}">${y}</option>`).join('');
+  
+  const html = `
+    <div class="controls">
+      <label>Uploaded:</label>
+      <select id="ytYearStart" class="quick-btn" style="padding:5px 8px;cursor:pointer;">${yearOpts}</select>
+      <span style="font-size:11px;color:var(--slate);font-weight:600;">to</span>
+      <select id="ytYearEnd" class="quick-btn" style="padding:5px 8px;cursor:pointer;">${yearOpts}</select>
+      <div class="quick-btns">
+        ${years.map(y => `<button class="quick-btn" data-year="${y}">${y}</button>`).join('')}
+        <button class="quick-btn active" data-year="all">All</button>
+      </div>
+    </div>
+    <div id="ytGridContent"></div>
+    <div class="section-footer"><span id="ytFooter"></span></div>
+  `;
   document.getElementById('ytContent').innerHTML = html;
+  
+  if (years.length > 0) {
+    document.getElementById('ytYearStart').value = years[0];
+    document.getElementById('ytYearEnd').value = years[years.length - 1];
+  }
+  
+  function renderYtGrid() {
+    let startY = parseInt(document.getElementById('ytYearStart').value);
+    let endY = parseInt(document.getElementById('ytYearEnd').value);
+    if (startY > endY) { [startY, endY] = [endY, startY]; }
+    
+    const filtered = ytAllData.filter(d => {
+      if (!d.uploadedDate) return false;
+      const y = d.uploadedDate.getFullYear();
+      return y >= startY && y <= endY;
+    });
+    
+    let gridHtml = '<div class="yt-grid">';
+    filtered.forEach(v => {
+      gridHtml += `<div class="yt-card"><div class="yt-views">${formatNum(v.views)}</div><div class="yt-title">${v.name}</div><div class="yt-date">Uploaded ${v.uploaded || 'N/A'}</div></div>`;
+    });
+    gridHtml += '</div>';
+    document.getElementById('ytGridContent').innerHTML = gridHtml;
+    document.getElementById('ytFooter').textContent = `Showing ${filtered.length} of ${ytAllData.length} videos${startY === endY ? ' from ' + startY : ' (' + startY + '–' + endY + ')'}`;
+  }
+  
+  document.getElementById('ytYearStart').addEventListener('change', () => {
+    document.querySelectorAll('#ytContent .quick-btn[data-year]').forEach(b => b.classList.remove('active'));
+    renderYtGrid();
+  });
+  document.getElementById('ytYearEnd').addEventListener('change', () => {
+    document.querySelectorAll('#ytContent .quick-btn[data-year]').forEach(b => b.classList.remove('active'));
+    renderYtGrid();
+  });
+  
+  document.querySelectorAll('#ytContent .quick-btn[data-year]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#ytContent .quick-btn[data-year]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (btn.dataset.year === 'all') {
+        document.getElementById('ytYearStart').value = years[0];
+        document.getElementById('ytYearEnd').value = years[years.length - 1];
+      } else {
+        document.getElementById('ytYearStart').value = btn.dataset.year;
+        document.getElementById('ytYearEnd').value = btn.dataset.year;
+      }
+      renderYtGrid();
+    });
+  });
+  
+  renderYtGrid();
 }
 
 // ========== GDHO SECTION ==========
@@ -1236,7 +1485,7 @@ async function loadGdhoData() {
     // Aggregate by clean name
     const byName = {};
     data.forEach(row => {
-      const name = row['Clean name']?.trim();
+      const name = row['Cleaned Name']?.trim();
       const count = parseInt(row['Count']) || 0;
       if (name && name !== 'GDHO Search' && name !== 'GDHO Search Results') {
         byName[name] = (byName[name] || 0) + count;
@@ -1271,119 +1520,178 @@ function renderGdhoSection(gdhoData) {
   document.getElementById('gdhoContent').innerHTML = html;
 }
 
+// ========== HO LANDING SECTION ==========
+// Page categories considered "noise" — admin, error, login, other
+const HO_LANDING_NOISE = new Set([
+  'Other / Noise', 'Admin', 'User Login', 'User Profile', 'Node Page',
+  'GA4 - Other (aggregated)', 'Site Search'
+]);
 
-// ========== LANDING PAGE SECTION ==========
-async function loadLandingData() {
+async function loadHoLandingData() {
   try {
-    const data = await fetchCSV(DATA_URLS.landingPage);
+    const data = await fetchCSV(DATA_URLS.hoLanding);
     
-    // Group by name and month
+    // Aggregate Entrances by cleaned Name
     const byName = {};
-    const allMonthsSet = new Set();
     data.forEach(row => {
       const name = row['Name']?.trim();
-      const month = parseMonth(row['Month']);
-      const visits = parseInt(row['Visits']) || 0;
-      if (name && month) {
-        const key = month.getTime();
-        allMonthsSet.add(key);
-        if (!byName[name]) byName[name] = { vals: {}, total: 0 };
-        byName[name].vals[key] = (byName[name].vals[key] || 0) + visits;
-        byName[name].total += visits;
+      const entrances = parseInt(row['Entrances']) || 0;
+      if (name && !HO_LANDING_NOISE.has(name)) {
+        byName[name] = (byName[name] || 0) + entrances;
       }
     });
     
-    const allMonths = [...allMonthsSet].sort().map(t => new Date(t));
-    const monthLabels = allMonths.map(formatMonthLabel);
+    const hoLandingData = Object.entries(byName)
+      .map(([name, total]) => ({ name, total }))
+      .filter(d => d.total > 0)
+      .sort((a, b) => b.total - a.total);
     
-    const landingData = Object.entries(byName).map(([name, info]) => ({
-      name,
-      total: info.total,
-      vals: allMonths.map(m => info.vals[m.getTime()] || 0)
-    })).sort((a, b) => b.total - a.total);
-    
-    renderLandingSection({ months: monthLabels, data: landingData });
+    renderHoLandingSection(hoLandingData);
     updateLoadStatus();
   } catch (err) {
-    document.getElementById('landingContent').innerHTML = `<div class="error-msg">Error loading landing page data: ${err.message}</div>`;
+    document.getElementById('hoLandingContent').innerHTML = `<div class="error-msg">Error loading HO Landing: ${err.message}</div>`;
   }
 }
 
-function renderLandingSection(landingData) {
-  let html = `
-    <div id="landing-totals-view"><div id="landingBars"></div></div>
-    <div id="landing-sparklines-view" style="display:none;"><div id="landingSparklines"></div></div>
-  `;
-  document.getElementById('landingContent').innerHTML = html;
-  
-  const maxTotal = landingData.data[0]?.total || 1;
-  const data = landingData.data;
-  
-  // Bars view (top 30)
-  let barsHtml = '';
-  data.slice(0, 30).forEach((d, i) => {
-    barsHtml += `<div class="hbar-row"><div class="hbar-rank">${i+1}</div><div class="hbar-label" title="${d.name}">${d.name}</div><div class="hbar-track"><div class="hbar-fill" style="width:${(d.total/maxTotal*100).toFixed(1)}%"></div></div><div class="hbar-value">${formatNum(d.total)}</div></div>`;
-  });
-  if (data.length > 30) {
-    barsHtml += `<div style="text-align:center;padding:12px;color:var(--slate);font-size:11px;">Showing top 30 of ${data.length} pages</div>`;
+function renderHoLandingSection(hoLandingData) {
+  if (hoLandingData.length === 0) {
+    document.getElementById('hoLandingContent').innerHTML = '<div class="placeholder"><div class="placeholder-icon">📊</div><div class="placeholder-text">No HO Landing data available yet.</div></div>';
+    return;
   }
-  document.getElementById('landingBars').innerHTML = barsHtml;
   
-  // Sparklines view (top 30)
-  let sparkHtml = '';
-  data.slice(0, 30).forEach((d, i) => {
-    const vals = d.vals;
-    const maxVal = Math.max(...vals) || 1;
-    const minVal = Math.min(...vals);
-    const firstAvg = vals.slice(0, 3).reduce((a,b) => a+b, 0) / 3;
-    const lastAvg = vals.slice(-3).reduce((a,b) => a+b, 0) / 3;
-    const trendPct = firstAvg > 0 ? ((lastAvg - firstAvg) / firstAvg * 100).toFixed(0) : 0;
-    const trendClass = trendPct > 10 ? 'up' : trendPct < -10 ? 'down' : 'flat';
-    const trendLabel = trendPct > 0 ? `+${trendPct}%` : `${trendPct}%`;
-    
-    const svgW = 220, svgH = 32, pad = 2;
-    const chartW = svgW - pad * 2, chartH = svgH - pad * 2;
-    const n = vals.length;
-    const points = vals.map((v, idx) => {
-      const x = pad + (idx / Math.max(n - 1, 1)) * chartW;
-      const y = pad + chartH - ((v - minVal) / (maxVal - minVal || 1)) * chartH;
-      return `${x},${y}`;
-    }).join(' ');
-    const areaPoints = `${pad},${pad + chartH} ` + points + ` ${pad + chartW},${pad + chartH}`;
-    
-    const sparkSvg = `<svg class="spark-chart" viewBox="0 0 ${svgW} ${svgH}"><polygon points="${areaPoints}" fill="rgba(22,33,62,0.1)"/><polyline points="${points}" fill="none" stroke="#16213e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${pad + chartW}" cy="${pad + chartH - ((vals[n-1] - minVal) / (maxVal - minVal || 1)) * chartH}" r="3" fill="#16213e"/></svg>`;
-    
-    sparkHtml += `<div class="spark-row"><div class="spark-rank-label"><div class="spark-rank">${i+1}</div><div class="spark-label" title="${d.name}">${d.name}</div></div>${sparkSvg}<div class="spark-bar"><div class="spark-bar-fill" style="width:${(d.total/maxTotal*100).toFixed(1)}%"></div></div><div class="spark-value">${formatNum(d.total)}<span class="spark-trend ${trendClass}">${trendLabel}</span></div></div>`;
+  const maxTotal = hoLandingData[0]?.total || 1;
+  let html = '';
+  hoLandingData.slice(0, 30).forEach((d, i) => {
+    html += `<div class="hbar-row"><div class="hbar-rank">${i+1}</div><div class="hbar-label" title="${d.name}">${d.name}</div><div class="hbar-track"><div class="hbar-fill" style="width:${(d.total/maxTotal*100).toFixed(1)}%"></div></div><div class="hbar-value">${formatNum(d.total)}</div></div>`;
   });
-  if (data.length > 30) {
-    sparkHtml += `<div style="text-align:center;padding:12px;color:var(--slate);font-size:11px;">Showing top 30 of ${data.length} pages</div>`;
+  if (hoLandingData.length > 30) {
+    html += `<div style="text-align:center;padding:12px;color:var(--slate);font-size:11px;">Showing top 30 of ${hoLandingData.length} page categories</div>`;
   }
-  document.getElementById('landingSparklines').innerHTML = sparkHtml;
-  
-  // Toggle
-  document.querySelectorAll('[data-section="landing"]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-section="landing"]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('landing-totals-view').style.display = btn.dataset.view === 'totals' ? 'block' : 'none';
-      document.getElementById('landing-sparklines-view').style.display = btn.dataset.view === 'sparklines' ? 'block' : 'none';
+  document.getElementById('hoLandingContent').innerHTML = html;
+}
+
+// ========== GPR8 MICRO USERS SECTION ==========
+// Filter out raw page paths and noise: keep only labels that don't look like URLs or numeric IDs
+function isCleanMicroPage(label) {
+  if (!label) return false;
+  // Reject pure-numeric labels (e.g. "1656")
+  if (/^\d+$/.test(label)) return false;
+  // Reject URL fragments
+  if (label.startsWith('/') || label.includes('?p=')) return false;
+  // Reject single-character or very short language labels
+  if (label.length < 3) return false;
+  // Reject the catch-all unattributed/unknown
+  if (label === 'Unknown|Unassigned') return false;
+  return true;
+}
+
+async function loadMicroUsersData() {
+  try {
+    const data = await fetchCSV(DATA_URLS.gpr8MicroUsers);
+    
+    const byPage = {};
+    data.forEach(row => {
+      const page = row['Page']?.trim();
+      const users = parseInt(row['Total users']) || 0;
+      if (isCleanMicroPage(page)) {
+        byPage[page] = (byPage[page] || 0) + users;
+      }
     });
+    
+    const microUsersData = Object.entries(byPage)
+      .map(([name, total]) => ({ name, total }))
+      .filter(d => d.total > 0)
+      .sort((a, b) => b.total - a.total);
+    
+    renderMicroUsersSection(microUsersData);
+    updateLoadStatus();
+  } catch (err) {
+    document.getElementById('microUsersContent').innerHTML = `<div class="error-msg">Error loading GPR8 Micro Users: ${err.message}</div>`;
+  }
+}
+
+function renderMicroUsersSection(microUsersData) {
+  if (microUsersData.length === 0) {
+    document.getElementById('microUsersContent').innerHTML = '<div class="placeholder"><div class="placeholder-icon">📊</div><div class="placeholder-text">No GPR8 Microsite Users data available yet.</div></div>';
+    return;
+  }
+  
+  const maxTotal = microUsersData[0]?.total || 1;
+  let html = '';
+  microUsersData.slice(0, 30).forEach((d, i) => {
+    html += `<div class="hbar-row"><div class="hbar-rank">${i+1}</div><div class="hbar-label" title="${d.name}">${d.name}</div><div class="hbar-track"><div class="hbar-fill" style="width:${(d.total/maxTotal*100).toFixed(1)}%"></div></div><div class="hbar-value">${formatNum(d.total)}</div></div>`;
   });
+  if (microUsersData.length > 30) {
+    html += `<div style="text-align:center;padding:12px;color:var(--slate);font-size:11px;">Showing top 30 of ${microUsersData.length} pages</div>`;
+  }
+  document.getElementById('microUsersContent').innerHTML = html;
+}
+
+// ========== HDX BY COUNTRY SECTION ==========
+async function loadHdxCountryData() {
+  try {
+    const data = await fetchCSV(DATA_URLS.hdxByCountry);
+    
+    // Aggregate Downloads by Name (the cleaned country/dataset label)
+    const byName = {};
+    data.forEach(row => {
+      const name = row['Name']?.trim();
+      const downloads = parseInt(row['Downloads']) || 0;
+      if (name) {
+        byName[name] = (byName[name] || 0) + downloads;
+      }
+    });
+    
+    const hdxCountryData = Object.entries(byName)
+      .map(([name, total]) => ({ name, total }))
+      .filter(d => d.total > 0)
+      .sort((a, b) => b.total - a.total);
+    
+    renderHdxCountrySection(hdxCountryData);
+    updateLoadStatus();
+  } catch (err) {
+    document.getElementById('hdxCountryContent').innerHTML = `<div class="error-msg">Error loading HDX by Country: ${err.message}</div>`;
+  }
+}
+
+function renderHdxCountrySection(hdxCountryData) {
+  if (hdxCountryData.length === 0) {
+    document.getElementById('hdxCountryContent').innerHTML = '<div class="placeholder"><div class="placeholder-icon">📊</div><div class="placeholder-text">No HDX by Country data available yet.</div></div>';
+    return;
+  }
+  
+  const totalDownloads = hdxCountryData.reduce((a, b) => a + b.total, 0);
+  const maxTotal = hdxCountryData[0]?.total || 1;
+  
+  let html = `
+    <div class="kpi-grid">
+      <div class="kpi-card navy"><div class="kpi-label">Total Downloads</div><div class="kpi-value">${formatNum(totalDownloads)}</div></div>
+      <div class="kpi-card teal"><div class="kpi-label">Datasets Tracked</div><div class="kpi-value">${hdxCountryData.length}</div></div>
+    </div>
+  `;
+  
+  hdxCountryData.forEach((d, i) => {
+    html += `<div class="hbar-row"><div class="hbar-rank">${i+1}</div><div class="hbar-label" title="${d.name}">${d.name}</div><div class="hbar-track"><div class="hbar-fill" style="width:${(d.total/maxTotal*100).toFixed(1)}%"></div></div><div class="hbar-value">${formatNum(d.total)}</div></div>`;
+  });
+  
+  document.getElementById('hdxCountryContent').innerHTML = html;
 }
 
 // ========== INITIALIZE ==========
 async function init() {
-  loadLandingData();
   loadPdfData();
   loadXlsData();
   loadCoreData();
   loadAwsdData();
   loadHpnData();
   loadMicroData();
+  loadMicroUsersData();
   loadRwData();
   loadHdxData();
+  loadHdxCountryData();
   loadYtData();
   loadGdhoData();
+  loadHoLandingData();
 }
 
 init();
